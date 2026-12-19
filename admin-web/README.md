@@ -1,32 +1,54 @@
-# React + TypeScript + Vite
+# admin-web — Wellness Admin (React)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Admin dashboard: all incident reports (filter by status, change status) and a 14-day average
+mood chart. React 19 · TypeScript · Tailwind CSS 4 · Vite.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Start the backend first (`backend/`, port 8080).
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```powershell
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # type-check (tsc) + production build
+npm run lint       # oxlint
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+In dev, Vite forwards every `/api/...` request to `http://localhost:8080` (see `vite.config.ts`),
+so the browser sees one origin and CORS is not involved.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    App["App.tsx<br/>page layout, filter state"] --> Hooks
+    App --> Comp["components/<br/>IncidentTable, MoodSummaryChart, StatusBadge"]
+    Hooks["hooks/<br/>useIncidents, useMoodSummary<br/>data + loading + error + actions"] --> AdminApi
+    AdminApi["api/adminApi.ts<br/>one function per endpoint"] --> Client
+    Client["api/client.ts<br/>fetch wrapper → ApiError"] --> API[(Spring Boot /api/v1/admin)]
+    Types["api/types.ts<br/>mirrors backend DTOs"] -.-> AdminApi
+```
+
+The layering matches the Flutter app: component ≈ page, hook ≈ Riverpod provider,
+`adminApi.ts` ≈ ApiService, `types.ts` ≈ Freezed models.
+
+## Folder structure
+
+```
+src/
+├── main.tsx                     React entry
+├── App.tsx                      dashboard page
+├── index.css                    @import "tailwindcss"
+├── api/
+│   ├── types.ts                 Incident, DailyMoodSummary, ApiErrorBody
+│   ├── client.ts                request<T>() + ApiError
+│   ├── adminApi.ts              fetchIncidents, updateIncidentStatus, fetchMoodSummary
+│   └── labels.ts                display text for statuses
+├── hooks/
+│   ├── useIncidents.ts
+│   └── useMoodSummary.ts
+└── components/
+    ├── IncidentTable.tsx
+    ├── MoodSummaryChart.tsx     bar chart with plain Tailwind divs
+    └── StatusBadge.tsx
+```
