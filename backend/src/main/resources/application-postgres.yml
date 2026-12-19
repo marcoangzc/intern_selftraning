@@ -1,0 +1,10 @@
+# Run with:  ./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres
+# Start the database first:  docker compose up -d   (see backend/docker-compose.yml)
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/wellness
+    username: wellness
+    password: wellness
+  h2:
+    console:
+      enabled: false

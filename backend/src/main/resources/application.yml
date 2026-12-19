@@ -1,0 +1,27 @@
+# Default profile: in-memory H2 database (PostgreSQL mode), so the API runs with zero setup.
+# Use the "postgres" profile (application-postgres.yml) for a real PostgreSQL database.
+spring:
+  application:
+    name: wellness-api
+  datasource:
+    url: jdbc:h2:mem:wellness;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      # Flyway owns the schema. Hibernate only checks that entities match the tables.
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    locations: classpath:db/migration
+  h2:
+    console:
+      enabled: true   # http://localhost:8080/h2-console  (JDBC URL above, user sa)
+
+server:
+  port: 8080
+
+app:
+  cors:
+    # Vite dev server + any localhost port (Flutter web picks a random port)
+    allowed-origins: http://localhost:*,http://127.0.0.1:*
