@@ -3,7 +3,6 @@ package com.fermion.wellness.checkin.controller;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,6 +16,7 @@ import com.fermion.wellness.checkin.dto.CreateMoodCheckInRequest;
 import com.fermion.wellness.checkin.dto.DailyMoodSummary;
 import com.fermion.wellness.checkin.dto.MoodCheckInResponse;
 import com.fermion.wellness.checkin.service.MoodCheckInService;
+import com.fermion.wellness.common.validation.ValidEmployeeId;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -30,10 +30,10 @@ import jakarta.validation.constraints.Min;
  */
 @RestController
 @RequestMapping("/api/v1")
-@Validated
 public class MoodCheckInController {
 
     public static final String EMPLOYEE_HEADER = "X-Employee-Id";
+    private static final String DAYS_MESSAGE = "days must be between 1 and 365";
 
     private final MoodCheckInService service;
 
@@ -43,20 +43,21 @@ public class MoodCheckInController {
 
     @PostMapping("/checkins")
     @ResponseStatus(HttpStatus.CREATED)
-    public MoodCheckInResponse submit(@RequestHeader(EMPLOYEE_HEADER) String employeeId,
+    public MoodCheckInResponse submit(@RequestHeader(EMPLOYEE_HEADER) @ValidEmployeeId String employeeId,
             @Valid @RequestBody CreateMoodCheckInRequest request) {
         return service.submit(employeeId, request);
     }
 
     @GetMapping("/checkins/me")
-    public List<MoodCheckInResponse> myHistory(@RequestHeader(EMPLOYEE_HEADER) String employeeId,
-            @RequestParam(defaultValue = "30") @Min(1) @Max(365) int days) {
+    public List<MoodCheckInResponse> myHistory(@RequestHeader(EMPLOYEE_HEADER) @ValidEmployeeId String employeeId,
+            @RequestParam(defaultValue = "30") @Min(value = 1, message = DAYS_MESSAGE) @Max(value = 365, message = DAYS_MESSAGE) int days) {
         return service.history(employeeId, days);
     }
 
     /** Admin: average mood per day across the company. */
     @GetMapping("/admin/checkins/summary")
-    public List<DailyMoodSummary> summary(@RequestParam(defaultValue = "14") @Min(1) @Max(365) int days) {
+    public List<DailyMoodSummary> summary(@RequestParam(defaultValue = "14")
+            @Min(value = 1, message = DAYS_MESSAGE) @Max(value = 365, message = DAYS_MESSAGE) int days) {
         return service.summary(days);
     }
 }

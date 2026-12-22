@@ -7,7 +7,7 @@ Java 21 · Spring Boot 4.2 · Spring Data JPA · Bean Validation · Flyway · H2
 
 ```powershell
 .\mvnw.cmd spring-boot:run        # http://localhost:8080, in-memory H2
-.\mvnw.cmd test                   # 13 tests
+.\mvnw.cmd test                   # 24 tests
 ```
 
 Maven is downloaded by the wrapper (`mvnw`), no install needed.
@@ -66,6 +66,7 @@ backend/
     │   ├── common/
     │   │   ├── config/AppConfig.java        Clock bean (testable "today")
     │   │   ├── config/WebConfig.java        CORS for browser clients
+    │   │   ├── validation/ValidEmployeeId   constraint for the X-Employee-Id header
     │   │   └── exception/                   ApiError, GlobalExceptionHandler, custom exceptions
     │   ├── checkin/                         feature: mood check-ins
     │   │   ├── controller/  service/  repository/  entity/  dto/
@@ -74,10 +75,12 @@ backend/
     ├── main/resources/
     │   ├── application.yml                  default config (H2)
     │   ├── application-postgres.yml         PostgreSQL profile
-    │   └── db/migration/                    Flyway: V1, V2 (seed), V3
+    │   └── db/migration/                    Flyway: V1, V2 (seed), V3, V4 (version column)
     └── test/java/com/fermion/wellness/
         ├── checkin/MoodCheckInServiceTest.java      unit test, Mockito, fixed Clock
         ├── checkin/MoodCheckInControllerTest.java   @WebMvcTest: status codes + validation
+        ├── checkin/MoodCheckInConcurrencyTest.java  double submit at the same moment
+        ├── common/ApiErrorShapeTest.java            every error returns ApiError JSON
         ├── incident/IncidentServiceTest.java        unit test
         └── incident/IncidentReportRepositoryTest.java  @DataJpaTest on H2 + Flyway
 ```
@@ -89,7 +92,7 @@ means adding one new folder, not touching five shared ones.
 
 - Files are named `V<number>__<description>.sql` and run once, in order. Flyway records them in
   the `flyway_schema_history` table.
-- Never edit a migration that already ran somewhere. To change the schema, add `V4__...sql`.
+- Never edit a migration that already ran somewhere. To change the schema, add `V5__...sql`.
 - `spring.jpa.hibernate.ddl-auto=validate`: Hibernate does not create tables, it only checks
   that the entities match what Flyway built. A mismatch stops the app at startup.
 

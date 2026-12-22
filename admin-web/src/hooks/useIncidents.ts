@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { fetchIncidents, updateIncidentStatus } from '../api/adminApi'
 import type { Incident, IncidentStatus } from '../api/types'
+import { applyIncidentUpdate } from './applyIncidentUpdate'
 
 /** The last finished load, remembering which filter it was for. */
 interface LoadResult {
@@ -34,7 +35,8 @@ export function useIncidents(filter: IncidentStatus | undefined) {
   const changeStatus = useCallback(async (id: number, status: IncidentStatus) => {
     try {
       const updated = await updateIncidentStatus(id, status)
-      setResult((r) => r && { ...r, incidents: r.incidents.map((i) => (i.id === id ? updated : i)) })
+      // r.filter = the filter this list was loaded with, even if the user switched meanwhile
+      setResult((r) => r && { ...r, incidents: applyIncidentUpdate(r.incidents, updated, r.filter) })
       return null
     } catch (e) {
       return (e as Error).message

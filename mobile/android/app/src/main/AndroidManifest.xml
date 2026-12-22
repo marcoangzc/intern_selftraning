@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- debug/profile manifests add this themselves; release builds need it here to reach the API -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="wellness_app"
         android:name="${applicationName}"

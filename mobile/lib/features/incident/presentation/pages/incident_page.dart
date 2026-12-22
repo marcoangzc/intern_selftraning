@@ -40,11 +40,10 @@ class _IncidentPageState extends ConsumerState<IncidentPage> {
             description: _description.text.trim(),
             severity: _severity,
           );
+      if (!mounted) return; // page closed: the text controllers are already disposed
       _title.clear();
       _description.clear();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Incident reported')));
-      }
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Incident reported')));
     } on ApiException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
     } finally {

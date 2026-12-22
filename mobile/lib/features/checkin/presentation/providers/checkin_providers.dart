@@ -19,9 +19,11 @@ class SubmitCheckInController extends AsyncNotifier<void> {
   /// Returns true on success so the page can show a message.
   Future<bool> submit({required int mood, String? note}) async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(
+    final result = await AsyncValue.guard(
       () => ref.read(checkInRepositoryProvider).submitCheckIn(mood: mood, note: note),
     );
+    if (!ref.mounted) return false; // the page was closed while we were waiting
+    state = result;
     if (!state.hasError) {
       // the history changed on the server -> refetch it next time it is watched
       ref.invalidate(moodHistoryProvider);
@@ -30,5 +32,6 @@ class SubmitCheckInController extends AsyncNotifier<void> {
   }
 }
 
+/// autoDispose: an old error must not still be there when the next user logs in.
 final submitCheckInControllerProvider =
-    AsyncNotifierProvider<SubmitCheckInController, void>(SubmitCheckInController.new);
+    AsyncNotifierProvider.autoDispose<SubmitCheckInController, void>(SubmitCheckInController.new);

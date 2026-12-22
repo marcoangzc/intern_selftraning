@@ -12,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 /** A workplace incident reported by an employee (table {@code incident_report}, see Flyway V3). */
 @Entity
@@ -44,6 +45,11 @@ public class IncidentReport {
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    /** Optimistic lock: JPA rejects an update made from an outdated copy of this row (Flyway V4). */
+    @Version
+    @Column(nullable = false)
+    private long version;
 
     protected IncidentReport() {
     }

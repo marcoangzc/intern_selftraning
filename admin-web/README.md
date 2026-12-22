@@ -12,6 +12,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # type-check (tsc) + production build
 npm run lint       # oxlint
+npm test           # unit tests, Node's built-in runner (Node 22.18+)
 ```
 
 In dev, Vite forwards every `/api/...` request to `http://localhost:8080` (see `vite.config.ts`),
@@ -46,6 +47,7 @@ src/
 │   └── labels.ts                display text for statuses
 ├── hooks/
 │   ├── useIncidents.ts
+│   ├── applyIncidentUpdate.ts   pure list update, tested in tests/
 │   └── useMoodSummary.ts
 └── components/
     ├── IncidentTable.tsx

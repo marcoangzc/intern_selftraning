@@ -10,12 +10,19 @@ class MyIncidentsController extends AsyncNotifier<List<Incident>> {
   Future<List<Incident>> build() => ref.watch(incidentRepositoryProvider).getMine();
 
   /// Sends the report, then puts it at the top of the current list (no refetch needed).
+  /// If the list never loaded there is nothing to add to, so it is fetched again instead.
   /// Throws ApiException so the form can show the message.
   Future<void> report({required String title, required String description, required Severity severity}) async {
     final created = await ref
         .read(incidentRepositoryProvider)
         .report(title: title, description: description, severity: severity);
-    state = AsyncData([created, ...state.value ?? []]);
+    if (!ref.mounted) return; // the page was closed while we were waiting
+    final current = state.value;
+    if (current == null) {
+      ref.invalidateSelf();
+    } else {
+      state = AsyncData([created, ...current]);
+    }
   }
 }
 

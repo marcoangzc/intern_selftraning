@@ -10,7 +10,7 @@ Start the backend first (`backend/`, port 8080).
 ```powershell
 flutter pub get
 flutter run -d chrome            # or: -d windows, or an Android emulator
-flutter test                     # 7 tests
+flutter test                     # 10 tests
 flutter analyze
 ```
 
@@ -106,5 +106,6 @@ lib/
         └── presentation/      providers/incident_providers.dart · pages/incident_page.dart
 test/
 ├── core/api_exception_test.dart                 error mapping + enum JSON
-└── features/checkin/checkin_pages_test.dart     widget tests with a mocked repository
+├── features/checkin/checkin_pages_test.dart     widget tests with a mocked repository
+└── features/incident/incident_page_test.dart    leaving mid-send, reload after a failed load
 ```
