@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fermion.wellness.common.validation.ValidEmployeeId;
 import com.fermion.wellness.incident.dto.CreateIncidentRequest;
 import com.fermion.wellness.incident.dto.IncidentResponse;
 import com.fermion.wellness.incident.dto.UpdateIncidentStatusRequest;
@@ -37,13 +38,13 @@ public class IncidentController {
 
     @PostMapping("/incidents")
     @ResponseStatus(HttpStatus.CREATED)
-    public IncidentResponse report(@RequestHeader(EMPLOYEE_HEADER) String employeeId,
+    public IncidentResponse report(@RequestHeader(EMPLOYEE_HEADER) @ValidEmployeeId String employeeId,
             @Valid @RequestBody CreateIncidentRequest request) {
         return service.report(employeeId, request);
     }
 
     @GetMapping("/incidents/me")
-    public List<IncidentResponse> myReports(@RequestHeader(EMPLOYEE_HEADER) String employeeId) {
+    public List<IncidentResponse> myReports(@RequestHeader(EMPLOYEE_HEADER) @ValidEmployeeId String employeeId) {
         return service.myReports(employeeId);
     }
 

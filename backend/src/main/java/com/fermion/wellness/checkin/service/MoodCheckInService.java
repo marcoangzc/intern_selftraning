@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,10 +34,20 @@ public class MoodCheckInService {
     public MoodCheckInResponse submit(String employeeId, CreateMoodCheckInRequest request) {
         LocalDate today = LocalDate.now(clock);
         if (repository.existsByEmployeeIdAndCheckInDate(employeeId, today)) {
-            throw new BusinessRuleException("You have already checked in today");
+            throw alreadyCheckedIn();
         }
-        MoodCheckIn saved = repository.save(new MoodCheckIn(employeeId, request.mood(), request.note(), today));
-        return MoodCheckInResponse.from(saved);
+        try {
+            MoodCheckIn saved = repository.save(new MoodCheckIn(employeeId, request.mood(), request.note(), today));
+            return MoodCheckInResponse.from(saved);
+        } catch (DataIntegrityViolationException e) {
+            // Two requests at the same moment both passed the check above. The UNIQUE constraint
+            // rejected this one. (An IDENTITY id makes save() INSERT immediately, so we catch it here.)
+            throw alreadyCheckedIn();
+        }
+    }
+
+    private static BusinessRuleException alreadyCheckedIn() {
+        return new BusinessRuleException("You have already checked in today");
     }
 
     /** Check-ins of the last {@code days} days (today included), newest first. */

@@ -102,7 +102,7 @@ Log in with any ID like `emp-001` and any password (fake auth).
 Run all tests:
 
 ```powershell
-cd backend; .\mvnw.cmd test; cd ..\mobile; flutter test; cd ..\admin-web; npm run build
+cd backend; .\mvnw.cmd test; cd ..\mobile; flutter test; cd ..\admin-web; npm test; npm run build
 ```
 
 ## API at a glance

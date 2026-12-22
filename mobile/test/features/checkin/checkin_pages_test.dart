@@ -92,5 +92,24 @@ void main() {
 
       expect(find.text('You have already checked in today'), findsOneWidget);
     });
+
+    testWidgets('an old error is gone when the page is opened again (e.g. by the next user)', (tester) async {
+      when(() => repo.submitCheckIn(mood: 3, note: ''))
+          .thenThrow(ApiException('You have already checked in today', statusCode: 409));
+
+      await tester.pumpWidget(wrap(const CheckInPage(), repo));
+      await tester.tap(find.byKey(const Key('mood-3')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('submit-checkin')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('submit-error')), findsOneWidget);
+
+      await tester.pumpWidget(wrap(const SizedBox(), repo)); // log out
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(wrap(const CheckInPage(), repo)); // someone else logs in
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('submit-error')), findsNothing);
+    });
   });
 }

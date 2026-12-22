@@ -11,10 +11,15 @@ export default function App() {
   const [filter, setFilter] = useState<IncidentStatus | undefined>(undefined)
   const [actionError, setActionError] = useState<string | null>(null)
   const { incidents, loading, error, changeStatus } = useIncidents(filter)
-  const { summary, error: summaryError } = useMoodSummary(14)
+  const { summary, loading: summaryLoading, error: summaryError } = useMoodSummary(14)
 
   const handleStatusChange = async (id: number, status: IncidentStatus) => {
     setActionError(await changeStatus(id, status))
+  }
+
+  const handleFilterChange = (status: IncidentStatus | undefined) => {
+    setActionError(null) // an old error does not belong to the new list
+    setFilter(status)
   }
 
   const openCount = incidents.filter((i) => i.status === 'OPEN').length
@@ -31,7 +36,9 @@ export default function App() {
       <main className="mx-auto grid max-w-6xl gap-6 px-6 py-6">
         <section className="rounded-lg border border-slate-200 bg-white p-5">
           <h2 className="mb-4 font-medium text-slate-900">Average mood, last 14 days</h2>
-          {summaryError ? (
+          {summaryLoading ? (
+            <p className="text-sm text-slate-500">Loading…</p>
+          ) : summaryError ? (
             <p className="text-sm text-red-600">{summaryError}</p>
           ) : (
             <MoodSummaryChart summary={summary} />
@@ -47,7 +54,8 @@ export default function App() {
               {[undefined, ...INCIDENT_STATUSES].map((s) => (
                 <button
                   key={s ?? 'ALL'}
-                  onClick={() => setFilter(s)}
+                  aria-pressed={filter === s}
+                  onClick={() => handleFilterChange(s)}
                   className={`rounded px-3 py-1 text-sm ${
                     filter === s ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
                   }`}
@@ -57,7 +65,7 @@ export default function App() {
               ))}
             </div>
           </div>
-          {actionError && <p className="px-4 pt-3 text-sm text-red-600">{actionError}</p>}
+          {actionError && <p role="alert" className="px-4 pt-3 text-sm text-red-600">{actionError}</p>}
           {loading ? (
             <p className="p-6 text-center text-sm text-slate-500">Loading…</p>
           ) : error ? (

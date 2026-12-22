@@ -35,7 +35,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       await ref.read(authControllerProvider.notifier).login(_employeeId.text, _password.text);
       if (mounted) context.router.replaceAll([const HomeRoute()]);
     } on FormatException catch (e) {
-      setState(() => _error = e.message);
+      if (mounted) setState(() => _error = e.message);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
